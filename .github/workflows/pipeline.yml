@@ -1,0 +1,28 @@
+name: Pipeline básico
+
+on:
+  push:
+    branches: [main, feature-esteban]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-y-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install flake8
+
+      - run: flake8 saludo.py
+      - run: python saludo.py
+
+  deploy:
+    needs: build-y-test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Desplegando a producción..."
